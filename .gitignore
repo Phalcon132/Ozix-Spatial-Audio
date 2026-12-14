@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.so
+*.o
+teknik/lib/
+MANIFEST.json
+teknik/MANIFEST.json
+teknik/sessions/
+previous-files/
+INSTALL-RESULT.json
+teknik/reference-music.wav
+*.zip
+*.log
+.DS_Store

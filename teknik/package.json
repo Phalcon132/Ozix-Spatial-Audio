@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "application_name": "Ozix Spatial Audio",
+  "fixed_output_gain": 1.0,
+  "fixed_output_gain_db": 0.0,
+  "version": "0.1.0-dev"
+}

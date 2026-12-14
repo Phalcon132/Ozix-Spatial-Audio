@@ -1,0 +1,54 @@
+{
+  "sample_rate": 48000,
+  "channels": 8,
+  "channels_by_index": [
+    {
+      "index": 0,
+      "pipewire_position": "FL",
+      "ir_file": "ir/FL.wav",
+      "ir_sha256": "c8017d246676ae94f29ead4d1f6d3df9e442a66416533d0c982cec9acc965a89"
+    },
+    {
+      "index": 1,
+      "pipewire_position": "FR",
+      "ir_file": "ir/FR.wav",
+      "ir_sha256": "367d7656ffeb351b8d89c3d9815b438072d6f5bd3cedf6b34270d0856b60cbf8"
+    },
+    {
+      "index": 2,
+      "pipewire_position": "FC",
+      "ir_file": "ir/FC.wav",
+      "ir_sha256": "ef7438f501d6ef57e731373ff8a2e985e371ddb8c8dc6b083cf5bf62056b6109"
+    },
+    {
+      "index": 3,
+      "pipewire_position": "LFE",
+      "ir_file": "ir/LFE.wav",
+      "ir_sha256": "fa9db66e23968608a528738f7421ad880b9ad7f9456115ed5f882f5747f23499"
+    },
+    {
+      "index": 4,
+      "pipewire_position": "RL",
+      "ir_file": "ir/BL.wav",
+      "ir_sha256": "b598c01af6b757cd9cfd4301ce3811b2c231c4d500465a9b54aaf153c8cee7fe"
+    },
+    {
+      "index": 5,
+      "pipewire_position": "RR",
+      "ir_file": "ir/BR.wav",
+      "ir_sha256": "5ce4fa41c38963d9c1bed934ad841796b06e074a2b434e5ef62ea274a3387cce"
+    },
+    {
+      "index": 6,
+      "pipewire_position": "SL",
+      "ir_file": "ir/SL.wav",
+      "ir_sha256": "2abfc1da37a4345218f72a9cffaf186733518b58cc7baf7a8bf6acc981a259d5"
+    },
+    {
+      "index": 7,
+      "pipewire_position": "SR",
+      "ir_file": "ir/SR.wav",
+      "ir_sha256": "2f350cd449252237094f52b5e7527283916b086a4c820f54b6205bd9ffb376d2"
+    }
+  ]
+}
