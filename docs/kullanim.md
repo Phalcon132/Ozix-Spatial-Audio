@@ -13,6 +13,10 @@ python3 -B run.py
 
 **Başlat** düğmesine basıp masaüstü ses çıkışında **Ozix Spatial Audio** seçilir. Ses ayarlarından uygulamalar ayrı ayrı da yönlendirilebilir. İlk kullanımda rahat bir dinleme seviyesi seçilmelidir.
 
+## Dil ve görünüm
+
+Sağ üstteki Türkçe / English seçimi pencereyi ve tepsi menüsünü anında değiştirir. Tercih, EQ profillerinden ayrı olarak `interface.json` dosyasına kaydedilir. Dil değiştirmek ses motorunu yeniden başlatmaz. Müzik ölçüm düğmesi kaldırılmıştır. Oyun tanılaması **Gelişmiş** altında açılır.
+
 ## Ekolayzır
 
 Kayıtlı profil seçimi ve **Düzleştir** işlemi ayarları uygular ve kaydeder. Elle değiştirilen sürgüler için **Uygula ve kaydet** düğmesi kullanılır. **Ayarı kaydet**, pencerenin mevcut değerlerini yeni bir profil olarak saklar.

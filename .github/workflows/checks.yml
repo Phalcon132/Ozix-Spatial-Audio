@@ -11,4 +11,16 @@ jobs:
         with:
           python-version: '3.11'
       - run: python3 -B build.py
-      - run: python3 -B -m unittest discover -s tests -v
+      - name: Install virtual display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb imagemagick
+      - name: Test runtime and interface
+        run: xvfb-run -a env OZIX_TEST_DISPLAY=1 OZIX_SCREENSHOTS=/tmp/ozix-screenshots python3 -B -m unittest discover -s tests -v
+      - name: Interface previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: interface-previews
+          path: /tmp/ozix-screenshots/
+          if-no-files-found: ignore

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Added a compact dark settings layout with grouped EQ, levels, and profiles.
+- Added persistent Turkish and English interface languages with live tray translation.
+- Removed music measurement from the interface and moved game diagnostics under Advanced.
+- Kept preset names and audio preferences independent of the interface language.
+
 ## 0.1.0-dev
 
 Initial source export with the existing FIR renderer, ten-band EQ, linked stereo limiter, tray integration, and per-account installer.

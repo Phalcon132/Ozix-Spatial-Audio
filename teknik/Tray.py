@@ -41,11 +41,11 @@ class Controller:
             result.append('unavailable')
         return result
 
-    def status(self, text, running):
-        value = (text, bool(running))
+    def status(self, text, running, language='tr'):
+        value = (text, bool(running), language)
         if self.failed or self.last_status == value: return
         try:
-            self.child.stdin.write(json.dumps({'text': text[:240], 'running': bool(running)}, ensure_ascii=False) + '\n')
+            self.child.stdin.write(json.dumps({'text': text[:240], 'running': bool(running), 'language': language}, ensure_ascii=False) + '\n')
             self.child.stdin.flush()
             self.last_status = value
         except (BrokenPipeError, OSError):
@@ -93,6 +93,8 @@ def helper():
     label = menu.addAction('Ozix Spatial Audio'); label.setEnabled(False)
     menu.addSeparator()
     actions = {}
+    from Locale import CATALOG
+    captions = {'show':'Ayarları aç','start':'Başlat','stop':'Durdur','quit':'Çıkış'}
     def emit(action):
         print(json.dumps({'action': action}), flush=True)
     for title, action in [('Ayarları aç', 'show'), ('Başlat', 'start'), ('Durdur', 'stop'), ('Çıkış', 'quit')]:
@@ -119,6 +121,8 @@ def helper():
             try:
                 state = json.loads(line)
                 text = str(state['text'])[:240]
+                for key, caption in captions.items():
+                    actions[key].setText(CATALOG.get(caption,caption) if state.get('language')=='en' else caption)
                 label.setText(text); tray.setToolTip('Ozix Spatial Audio\n' + text)
                 actions['start'].setEnabled(not state['running'])
                 actions['stop'].setEnabled(bool(state['running']))

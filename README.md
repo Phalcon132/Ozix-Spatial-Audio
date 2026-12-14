@@ -4,7 +4,7 @@
 
 Spatial headphone audio and a ten-band equalizer for Linux, built on PipeWire.
 
-Ozix exposes a virtual 7.1 output and renders it to stereo headphones. It includes saved EQ profiles, linked stereo peak limiting, and a system tray controller. The interface is currently in Turkish.
+Ozix exposes a virtual 7.1 output and renders it to stereo headphones. It includes saved EQ profiles, linked stereo peak limiting, and a system tray controller. The interface supports Turkish and English, including the tray menu. Language changes apply immediately and are saved separately from audio profiles.
 
 This is a development version. The current model and device detection target the Razer BlackShark V3 X USB headset. General headphone support and the revised music processor are in progress.
 
@@ -12,6 +12,7 @@ This is a development version. The current model and device detection target the
 
 - Eight input channels rendered through sixteen FIR paths at 48 kHz.
 - Ten-band EQ with saved profiles, preamp attenuation, and automatic EQ headroom.
+- A compact settings window with Turkish and English language selection.
 - Optional center-channel gain adjustment for multichannel sources.
 - Linked stereo limiter and a final sample ceiling.
 - Tray controls, a single application instance, and optional startup at login.
