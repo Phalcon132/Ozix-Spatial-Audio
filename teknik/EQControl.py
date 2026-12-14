@@ -1,6 +1,7 @@
 """Mutate only the PID/name/serial-verified owned filter's control parameters."""
 import json,math,subprocess,time
 import UserEQ
+import MusicEQ
 def run(command):
     result=subprocess.run(command,capture_output=True,text=True,timeout=5)
     if result.returncode:raise RuntimeError('EQ komutu uygulanamadı: '+result.stderr.strip()[:300])
@@ -32,8 +33,8 @@ def parameters(node):
 def matches(node,wanted):
     actual=parameters(node)
     return all(k in actual and isinstance(actual[k],(int,float)) and math.isfinite(actual[k]) and abs(actual[k]-v)<1e-4 for k,v in wanted.items())
-def apply(name,pid,value):
-    wanted=UserEQ.controls(value);node=owned_node(snapshot(),name,pid)
+def apply(name,pid,value,processing="classic"):
+    wanted=(MusicEQ.controls if processing=="music" else UserEQ.controls)(value);node=owned_node(snapshot(),name,pid)
     identity=(node['id'],str(node['info']['props']['object.serial']))
     # Confirm controls exist before any mutation. Reject foreign or older graphs.
     if not set(wanted)<=set(parameters(node)):raise RuntimeError('Çalışan sürüm kullanıcı EQ denetimlerini sunmuyor.')

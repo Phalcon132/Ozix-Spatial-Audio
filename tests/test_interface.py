@@ -126,6 +126,17 @@ class WindowChecks(unittest.TestCase):
                 QTest.qWait(650)
                 self.assertIsNone(window.child)
                 self.assertIsNone(window.measure_child)
+                original=window.value()
+                window.processing_widget.setCurrentIndex(1)
+                self.assertEqual(window.processing_mode,'music')
+                self.assertEqual(window.band_labels[0].text(),'37')
+                self.assertFalse(window.auto_switch.isEnabled())
+                self.assertEqual(window.value(),original)
+                window.processing_widget.setCurrentIndex(0)
+                self.assertEqual(window.processing_mode,'classic')
+                self.assertEqual(window.band_labels[0].text(),'31')
+                self.assertTrue(window.auto_switch.isEnabled())
+                self.assertEqual(window.value(),original)
                 # Render actual widgets without a sound server or display connection.
                 directory=os.environ.get('OZIX_SCREENSHOTS')
                 if directory:
@@ -158,6 +169,8 @@ class WindowChecks(unittest.TestCase):
                     window.start()
                     self.assertEqual(launch.call_count,1)
                     self.assertTrue(str(launch.call_args.args[0][2]).endswith('Listen.py'))
+                    window.change_processing(1)
+                    self.assertEqual(window.processing_mode,'classic')
                     self.assertEqual(window.power.text(),'Durdur')
                     window.gains[0].set(2)
                     self.assertTrue(window.apply())
@@ -175,6 +188,14 @@ class WindowChecks(unittest.TestCase):
                 process.poll.return_value=0
                 window.refresh_power()
                 self.assertEqual(window.power.text(),'Başlat')
+                window.change_processing(1)
+                self.assertEqual(window.processing_mode,'music')
+                process.poll.return_value=None
+                window.child=None
+                with patch.object(Application,'ROOT',folder),patch.object(Application.subprocess,'Popen',return_value=process) as launch:
+                    window.start()
+                    self.assertIn('--music-candidate',launch.call_args.args[0])
+                process.poll.return_value=0
             finally:
                 window.cleanup()
                 window.deleteLater()

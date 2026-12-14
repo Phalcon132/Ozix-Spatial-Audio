@@ -55,7 +55,7 @@ class Application:
     def dirty(self):
         if not hasattr(self,'output_text'):return
         for var,text in zip(self.gains,self.values):text.set(f'{var.get():+.1f} dB')
-        self.reserve.set(f'Uygulanan ön seviye: {UserEQ.compensation(self.value()):.1f} dB')
+        self.reserve.set(f'Uygulanan ön seviye: {(self.value()["preamp_db"] if self.value()["enabled"] else 0) if getattr(self,"processing_mode","classic")=="music" else UserEQ.compensation(self.value()):.1f} dB')
         self.preamp_text.set(f'{self.preamp.get():+.1f} dB')
         self.output_text.set(f'{self.output.get():+.1f} dB')
         if not self.filling and not self.preview:
@@ -117,6 +117,7 @@ class Application:
         if sys.platform!='linux':self.messagebox.showerror('Linux gerekli','Ses motoru Linux üzerinde çalışır.',parent=self.root);return
         try:
             if not self.apply():return
+            if self.child_log:self.child_log.close();self.child_log=None
             self.request_id=0
             for name in ['request.json','state.json']:
                 path=self.runtime_path/name
@@ -126,6 +127,7 @@ class Application:
             self.child_log=self.log_path.open('wb')
             command=[sys.executable,'-B',str(ROOT/'Listen.py'),'--settings',str(self.path),
                      '--request',str(self.runtime_path/'request.json'),'--state',str(self.runtime_path/'state.json')]
+            if getattr(self,'processing_mode','classic')=='music':command.append('--music-candidate')
             self.child=subprocess.Popen(command,stdin=subprocess.DEVNULL,stdout=self.child_log,stderr=self.child_log,start_new_session=True)
             self.start_button.configure(state='disabled');self.stop_button.configure(state='normal');self.status.set('Ses çıkışı hazırlanıyor…')
             self.last_state={};self.stop_deadline=None

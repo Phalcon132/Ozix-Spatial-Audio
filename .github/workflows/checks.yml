@@ -14,10 +14,10 @@ jobs:
       - name: Install interface dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y libegl1 libopengl0
+          sudo apt-get install -y libegl1 libopengl0 pipewire pipewire-bin
           python3 -m pip install PySide6-Essentials
       - name: Test runtime and interface
-        run: env QT_QPA_PLATFORM=offscreen OZIX_SCREENSHOTS=/tmp/ozix-screenshots python3 -B -m unittest discover -s tests -v
+        run: env QT_QPA_PLATFORM=offscreen OZIX_TEST_PIPEWIRE=1 OZIX_SCREENSHOTS=/tmp/ozix-screenshots python3 -B -m unittest discover -s tests -v
       - name: Interface previews
         if: always()
         uses: actions/upload-artifact@v4

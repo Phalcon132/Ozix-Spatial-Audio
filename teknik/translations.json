@@ -160,6 +160,14 @@
     "Dosya hatası": "File error",
     "İki monitor kaydı oluşmadı.": "Both monitor recordings could not be created.",
     "Uzamsal ses": "Spatial Audio",
-    "Sıfırla": "Reset"
+    "Sıfırla": "Reset",
+    "Ses işleme": "Audio processing",
+    "Klasik": "Classic",
+    "Music adayı (deneysel)": "Music candidate (experimental)",
+    "Modu değiştirmek için sesi durdur. Music adayı daha yüksek gelebilir.": "Stop audio to change mode. The Music candidate may sound louder.",
+    "Music adayı seçildi. Rahat bir ses seviyesiyle başlat.": "Music candidate selected. Start at a comfortable listening level.",
+    "Klasik işleme seçildi.": "Classic processing selected.",
+    "Music modunda seviye payını tepe koruması yönetir.": "Peak protection manages headroom in Music mode.",
+    "Music · Deneysel": "Music · Experimental"
   }
 }

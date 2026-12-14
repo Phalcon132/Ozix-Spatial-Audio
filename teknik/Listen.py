@@ -93,7 +93,9 @@ def main(argv=None):
     parser.add_argument('--settings',type=Path,default=None)
     parser.add_argument('--request',type=Path,default=None)
     parser.add_argument('--state',type=Path,default=None)
+    parser.add_argument("--music-candidate",action="store_true")
     args=parser.parse_args(argv)
+    processing="music" if args.music_candidate else "classic"
     folder=ROOT/'sessions'/('listen-'+datetime.datetime.now().strftime('%Y%m%d-%H%M%S-%f'))
     folder.mkdir(parents=True)
     report={'started_at':now(),'status':'preflight','platform':sys.platform,'launcher_revision':8,'stage':'preflight','audio_settings_written':False,'system_audio_settings_written':False,'owned_filter_eq':True,'audio_recorded':False,'fixed_output_gain_db':0,'guard':'80-sample ring look-ahead, shared attack/release gain, final .95 ceiling; 79-sample added delay; not true-peak limiting','log_directory':str(folder)}
@@ -123,14 +125,16 @@ def main(argv=None):
             raise RuntimeError('Açık prototipi önce kendi terminalinde Ctrl+C ile kapat. İkinci kopya başlatılmadı.')
         if args.check_only:
             report['status']='preflight_verified';print('Paket, araçlar ve BlackShark hazır. Filtre veya ses başlatılmadı.');code=0;return code
-        OutputGuard.check_backend()
+        OutputGuard.check_backend(processing)
         report['stage']='filter_start';save()
         setting=UserEQ.load(args.settings)['current'] if args.settings else UserEQ.defaults()
+        report['processing_mode']=processing
+        if processing=='music':report['guard']='experimental stereo Music limiter; 222-frame processing delay; .92 sample ceiling'
         report['initial_eq']=setting
         report['output_gain_db']=setting['output_gain_db']
         report['effective_output_gain_db']=setting['output_gain_db']
         report['center_calibration_delta_db']=4 if setting['center_reference'] else 0
-        cfg=folder/'filter.conf';cfg.write_text(config(target['name'],setting),encoding='utf-8')
+        cfg=folder/'filter.conf';cfg.write_text(config(target['name'],setting,processing),encoding='utf-8')
         prototype=launch(['pipewire','-c',str(cfg)],'filter')
         deadline=time.monotonic()+15
         while True:
@@ -148,7 +152,7 @@ def main(argv=None):
         route=wait_for_startup(prototype,warmup,target['name'],report,save,folder)
         handle.close();silent.unlink()
         # Confirm the EQ parameter interface on this owned filter, even for flat.
-        report['eq_applied']=EQControl.apply(SINK,prototype.pid,setting)
+        report['eq_applied']=EQControl.apply(SINK,prototype.pid,setting,processing)
         report['audio_settings_written']=True
         report['eq_request_id']=0
         report['status']='ready';report['stage']='listening';report['ready_at']=now();report['startup_route']=route;save()
@@ -171,7 +175,7 @@ def main(argv=None):
                         if identifier!=last_request:
                             last_request=identifier
                             setting=UserEQ.validate(request['settings'])
-                            applied=EQControl.apply(SINK,prototype.pid,setting)
+                            applied=EQControl.apply(SINK,prototype.pid,setting,processing)
                             report.update(eq_applied=applied,eq_request_id=identifier,eq_error=None,center_calibration_delta_db=4 if setting['center_reference'] else 0,
                                           output_gain_db=setting['output_gain_db'],effective_output_gain_db=setting['output_gain_db'])
                             with (folder/'eq-changes.jsonl').open('a',encoding='utf-8') as log:

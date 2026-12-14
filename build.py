@@ -41,21 +41,22 @@ def runtime_files():
 def build():
     if platform.system() != 'Linux' or platform.machine().lower() not in {'x86_64', 'amd64'}:
         raise RuntimeError('The current native plugin targets x86-64 Linux.')
-    destination = RUNTIME / 'lib/linux-x86_64/libozix_limiter.so'
-    destination.parent.mkdir(parents=True, exist_ok=True)
     compiler = shlex.split(os.environ.get('CC', 'cc'))
-    with tempfile.TemporaryDirectory(prefix='ozix-build-') as temporary:
-        output = Path(temporary) / destination.name
-        subprocess.run(compiler + ['-O2', '-std=c11', '-shared', '-fPIC',
-                       '-ffp-contract=off', '-fno-fast-math',
-                       str(RUNTIME / 'source/ozix_limiter.c'), '-lm', '-o', str(output)], check=True)
-        fd, staging = tempfile.mkstemp(prefix='.plugin-', dir=destination.parent)
-        try:
-            with os.fdopen(fd, 'wb') as stream:
-                stream.write(output.read_bytes())
-            os.replace(staging, destination)
-        finally:
-            Path(staging).unlink(missing_ok=True)
+    for source in ('ozix_limiter', 'ozix_music_limiter'):
+        destination = RUNTIME / ('lib/linux-x86_64/lib' + source + '.so')
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(prefix='ozix-build-') as temporary:
+            output = Path(temporary) / destination.name
+            subprocess.run(compiler + ['-O2', '-std=c11', '-shared', '-fPIC',
+                           '-ffp-contract=off', '-fno-fast-math',
+                           str(RUNTIME / 'source' / (source + '.c')), '-lm', '-o', str(output)], check=True)
+            fd, staging = tempfile.mkstemp(prefix='.plugin-', dir=destination.parent)
+            try:
+                with os.fdopen(fd, 'wb') as stream:
+                    stream.write(output.read_bytes())
+                os.replace(staging, destination)
+            finally:
+                Path(staging).unlink(missing_ok=True)
     files = list(runtime_files())
     manifest = {'schema': 1, 'files': {str(p.relative_to(RUNTIME)): digest(p) for p in files}}
     atomic_text(RUNTIME / 'MANIFEST.json', json.dumps(manifest, indent=2) + '\n')

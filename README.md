@@ -6,7 +6,7 @@ Spatial headphone audio and a ten-band equalizer for Linux, built on PipeWire.
 
 Ozix exposes a virtual 7.1 output and renders it to stereo headphones. It includes saved EQ profiles, linked stereo peak limiting, and a system tray controller. The interface supports Turkish and English, including the tray menu. Language changes apply immediately and are saved separately from audio profiles.
 
-This is a development version. The current model and device detection target the Razer BlackShark V3 X USB headset. General headphone support and the revised music processor are in progress.
+This is a development version. The current model and device detection target the Razer BlackShark V3 X USB headset. General headphone support remains in progress. A separate experimental Music processor is available.
 
 ![Ozix settings with an example saved Music preset](docs/screenshots/settings-en.png)
 
@@ -66,7 +66,9 @@ Closing the settings window hides it in the tray. **Çıkış** exits the applic
 
 The FIR model represents a fixed calibration. Full THX Spatial Audio equivalence has not been established. Deep-bass extension below 40 Hz is an approximation, and the optional center adjustment depends on the reference profile. System volume percentages do not establish equal acoustic loudness across operating systems.
 
-A separate music-processing experiment improves several digital comparisons on one song. It is not included in this build. More work is needed on low-volume transitions, other source material, latency, and real-time execution.
+Under **Advanced**, stop the engine and select **Music candidate (experimental)** to try the revised processor. It uses a two-octave EQ curve and streaming peak protection. The mode can sound louder, especially at lower virtual output levels. Start at a comfortable listening level. The ordinary profiles and Classic mode remain available.
+
+The candidate is opt-in and returns to Classic at the next ordinary application launch. It has been compared with archived digital recordings of one song. Live listening and wider content validation remain pending. See [docs/music-candidate.md](docs/music-candidate.md).
 
 ## Project scope
 

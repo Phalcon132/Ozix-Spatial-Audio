@@ -36,6 +36,7 @@ def install(data_home, config_home, launch=True, autostart=True):
     integrity(SOURCE); integrity(SOURCE / 'teknik')
     from OutputGuard import check_backend
     check_backend()
+    check_backend("music")
     root = data_home / 'ozix-spatial-audio'
     stamp = time.strftime('%Y%m%d-%H%M%S')
     # Never replace a running instance's files.

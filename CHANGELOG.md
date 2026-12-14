@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added an opt-in streaming Music processor with a two-octave EQ and linked peak guard.
+- Added stopped-engine mode selection under Advanced, with unchanged audio profile values.
+- Kept the Classic graph configuration unchanged and placed Music output attenuation after protection.
+
 - Replaced the Tk frontend with a Qt window, custom half-dB sliders and pill switches.
 - Consolidated engine controls and moved presets into the EQ card.
 - Removed the main scrollbar while retaining the existing audio process controller.

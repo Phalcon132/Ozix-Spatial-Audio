@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QComboBox, QSlider, QAbstractButton, QSizePolicy, QDialog, QMessageBox, QInputDialog,
 )
 import UserEQ
+import MusicEQ
 from Application import Application as Controller
 from LabAudio import ROOT, integrity
 from Locale import LANGUAGES
@@ -231,7 +232,8 @@ class Dialogs:
 
 
 class Window(QWidget, Controller):
-    def __init__(self, settings_path, preview=False, start_hidden=False, instance=None):
+    def __init__(self, settings_path, preview=False, start_hidden=False, instance=None, processing="classic"):
+        self.processing_mode=processing
         QWidget.__init__(self)
         Controller.initialize(self, Root(self), settings_path, preview, start_hidden, instance)
         self.setObjectName('ozixWindow')
@@ -318,6 +320,7 @@ class Window(QWidget, Controller):
         output = QHBoxLayout()
         badge = self.label('7.1 → Stereo', size=12, bold=True)
         badge.setStyleSheet('font-size: 12px; color: #a4e681; background: #203022; border-radius: 6px; padding: 5px 9px;')
+        self.mode_badge=badge
         output.addWidget(badge)
         output.addWidget(self.label('BlackShark V3 X', 'muted', 12))
         output.addStretch()
@@ -352,7 +355,7 @@ class Window(QWidget, Controller):
 
         bands = QHBoxLayout()
         bands.setSpacing(6)
-        self.gains, self.values, self.sliders = [], [], []
+        self.gains, self.values, self.sliders, self.band_labels = [], [], [], []
         for hz in UserEQ.FREQUENCIES:
             column = QVBoxLayout()
             column.setSpacing(6)
@@ -370,6 +373,7 @@ class Window(QWidget, Controller):
             frequency = QLabel(str(hz) if hz < 1000 else str(hz // 1000) + 'k')
             frequency.setAlignment(Qt.AlignmentFlag.AlignCenter)
             frequency.setStyleSheet('color: #8999a8; font-size: 12px;')
+            self.band_labels.append(frequency)
             column.addWidget(frequency)
             bands.addLayout(column, 1)
         eq.addLayout(bands, 1)
@@ -435,9 +439,18 @@ class Window(QWidget, Controller):
         self.stop_button = ButtonAdapter(self)
         self.advanced = QDialog(self)
         self.advanced.setWindowTitle(self.locale.t('Gelişmiş'))
-        self.advanced.resize(440, 180)
+        self.advanced.resize(480, 300)
         advanced_layout = QVBoxLayout(self.advanced)
         advanced_layout.setContentsMargins(20, 20, 20, 20)
+        advanced_layout.addWidget(self.label('Ses işleme', size=16, bold=True))
+        self.processing_widget=QComboBox()
+        self.processing_widget.addItems([self.locale.t('Klasik'),self.locale.t('Music adayı (deneysel)')])
+        self.processing_widget.setCurrentIndex(1 if self.processing_mode=='music' else 0)
+        self.processing_widget.currentIndexChanged.connect(self.change_processing)
+        advanced_layout.addWidget(self.processing_widget)
+        warning=self.label('Modu değiştirmek için sesi durdur. Music adayı daha yüksek gelebilir.', 'muted')
+        warning.setWordWrap(True)
+        advanced_layout.addWidget(warning)
         advanced_layout.addWidget(self.label('Oyun tanılaması', size=16, bold=True))
         hint = self.label('Son dakika oyun sesini yalnız isteğinle kaydet.', 'muted')
         hint.setWordWrap(True)
@@ -449,6 +462,7 @@ class Window(QWidget, Controller):
         exit_button, _ = self.button('Çıkış', self.quit, 'quiet')
         advanced_layout.addWidget(exit_button)
         self.locale.callbacks.append(self.refresh_accessibility)
+        self.update_processing_labels()
 
     def refresh_accessibility(self):
         self.profile_widget.setAccessibleName(self.locale.t('Profil'))
@@ -456,6 +470,30 @@ class Window(QWidget, Controller):
         self.auto_switch.setAccessibleName(self.locale.t('Otomatik seviye payı'))
         self.center_switch.setAccessibleName(self.locale.t('Merkez düzeltmesi (+4 dB)'))
         self.advanced.setWindowTitle(self.locale.t('Gelişmiş'))
+        self.update_processing_labels()
+        blocker=QSignalBlocker(self.processing_widget)
+        self.processing_widget.setItemText(0,self.locale.t('Klasik'))
+        self.processing_widget.setItemText(1,self.locale.t('Music adayı (deneysel)'))
+        del blocker
+
+    def change_processing(self,index):
+        if self.child and self.child.poll() is None:
+            blocker=QSignalBlocker(self.processing_widget)
+            self.processing_widget.setCurrentIndex(1 if self.processing_mode=='music' else 0)
+            del blocker
+            return
+        self.processing_mode='music' if index==1 else 'classic'
+        self.update_processing_labels()
+        self.dirty()
+        self.status.set('Music adayı seçildi. Rahat bir ses seviyesiyle başlat.' if index==1 else 'Klasik işleme seçildi.')
+
+    def update_processing_labels(self):
+        music=self.processing_mode=='music'
+        self.mode_badge.setText(self.locale.t('Music · Deneysel') if music else '7.1 → Stereo')
+        for label,hz in zip(self.band_labels,MusicEQ.FREQUENCIES if music else UserEQ.FREQUENCIES):
+            label.setText(str(hz) if hz<1000 else str(hz//1000)+'k')
+        self.auto_switch.setEnabled(not music)
+        self.auto_switch.setToolTip(self.locale.t('Music modunda seviye payını tepe koruması yönetir.') if music else '')
 
     def slider_value(self, widget):
         return Value(lambda: widget.value() / 2,
@@ -484,6 +522,7 @@ class Window(QWidget, Controller):
         active = bool(self.child and self.child.poll() is None)
         self.power_caption.set('Durdur' if active else 'Başlat')
         self.power.setEnabled(not self.preview and not self.closing)
+        if hasattr(self,'processing_widget'):self.processing_widget.setEnabled(not active)
 
     def toggle_advanced(self):
         self.advanced.show()
@@ -510,6 +549,7 @@ def main(argv=None):
     parser.add_argument('--tray', action='store_true')
     parser.add_argument('--start', action='store_true')
     parser.add_argument('--settings', type=Path)
+    parser.add_argument('--music-candidate',action='store_true')
     args = parser.parse_args(argv)
     instance = window = None
     try:
@@ -529,7 +569,7 @@ def main(argv=None):
         app.setWindowIcon(QIcon(str(ROOT/'icons/128.png')))
         app.setDesktopFileName('ozix-spatial-audio')
         app.setQuitOnLastWindowClosed(False)
-        window = Window(args.settings or UserEQ.config_path(), args.preview, args.tray, instance)
+        window = Window(args.settings or UserEQ.config_path(), args.preview, args.tray, instance, processing="music" if args.music_candidate else "classic")
         if not args.preview:
             window.attach_tray()
         if not args.tray or args.preview:
