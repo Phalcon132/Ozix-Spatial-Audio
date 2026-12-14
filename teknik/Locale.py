@@ -46,23 +46,6 @@ class Language:
         for callback in list(self.callbacks):
             callback()
 
-    def variable(self, root, value=''):
-        import tkinter as tk
-        language = self
-
-        class TextVariable(tk.StringVar):
-            def set(self, text):
-                self.raw = str(text)
-                super().set(language.t(text))
-
-            def refresh(self):
-                super().set(language.t(self.raw))
-
-        result = TextVariable(master=root)
-        result.set(value)
-        self.callbacks.append(result.refresh)
-        return result
-
     def dialogs(self, module):
         language = self
 

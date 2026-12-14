@@ -8,6 +8,8 @@ Ozix exposes a virtual 7.1 output and renders it to stereo headphones. It includ
 
 This is a development version. The current model and device detection target the Razer BlackShark V3 X USB headset. General headphone support and the revised music processor are in progress.
 
+![Ozix settings with an example saved Music preset](docs/screenshots/settings-en.png)
+
 ## Features
 
 - Eight input channels rendered through sixteen FIR paths at 48 kHz.
@@ -22,7 +24,7 @@ This is a development version. The current model and device detection target the
 
 Use a Linux desktop with PipeWire and its PulseAudio compatibility service. The current native plugin targets x86-64 Linux with glibc.
 
-The application needs Python 3.11 or later, Tkinter, PySide6 with QtWidgets, a C compiler, and these PipeWire tools on the command path.
+The application needs Python 3.11 or later, PySide6 with QtWidgets, a C compiler, and these PipeWire tools on the command path.
 
 ```text
 pipewire  pactl  pacat  pw-dump  pw-cli  pw-metadata
@@ -30,7 +32,7 @@ pipewire  pactl  pacat  pw-dump  pw-cli  pw-metadata
 
 Optional game diagnostics also use `parec`. `amixer` provides hardware PCM information when available. Diagnostics are described in [docs/diagnostics.md](docs/diagnostics.md).
 
-Fedora, Debian, and CachyOS have hosted earlier versions. This repository export has passed local offline checks. The export has not yet been installed and listened to as a separate build.
+Fedora, Debian, and CachyOS have hosted earlier versions. This repository export has passed local offline checks. The Qt interface has passed local interaction and rendering checks. This interface revision has not yet been verified in a live desktop audio session.
 
 ## Build and run
 

@@ -28,7 +28,7 @@ def quoted(value):
 
 
 def install(data_home, config_home, launch=True, autostart=True):
-    for module in ('tkinter', 'PySide6.QtWidgets'):
+    for module in ('PySide6.QtWidgets',):
         try: importlib.import_module(module)
         except ImportError as exc: raise RuntimeError('Gerekli Python bileşeni bulunamadı: ' + module) from exc
     sys.path.insert(0, str(SOURCE / 'teknik'))
@@ -74,7 +74,7 @@ def install(data_home, config_home, launch=True, autostart=True):
             png.parent.mkdir(parents=True,exist_ok=True)
             shutil.copy2(root / 'teknik/icons' / (str(size)+'.png'),png)
         command = quoted(sys.executable) + ' -B ' + quoted(root / 'run.py') + ' --start'
-        desktop = '[Desktop Entry]\nType=Application\nName=Ozix Spatial Audio\nComment=Uzamsal ses ve ekolayzır\nExec=' + command + '\nIcon=ozix-spatial-audio-cat\nStartupWMClass=OzixSpatialAudio\nTerminal=false\nStartupNotify=false\nCategories=AudioVideo;Audio;\n'
+        desktop = '[Desktop Entry]\nType=Application\nName=Ozix Spatial Audio\nComment=Uzamsal ses ve ekolayzır\nExec=' + command + '\nIcon=ozix-spatial-audio-cat\nStartupWMClass=ozix-spatial-audio\nTerminal=false\nStartupNotify=false\nCategories=AudioVideo;Audio;\n'
         entry = data_home / 'applications/ozix-spatial-audio.desktop'
         startup = config_home / 'autostart/ozix-spatial-audio.desktop'
         for path, content in [(entry, desktop)] + ([(startup, desktop.replace(' --start\n', ' --tray --start\n'))] if autostart else []):

@@ -158,6 +158,8 @@
     "Oyun izleme durdu: ": "Game diagnostics stopped • ",
     "Son an dosyaları: ": "Recent audio files • ",
     "Dosya hatası": "File error",
-    "İki monitor kaydı oluşmadı.": "Both monitor recordings could not be created."
+    "İki monitor kaydı oluşmadı.": "Both monitor recordings could not be created.",
+    "Uzamsal ses": "Spatial Audio",
+    "Sıfırla": "Reset"
   }
 }

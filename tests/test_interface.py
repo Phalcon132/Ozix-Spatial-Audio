@@ -6,7 +6,7 @@ import os
 import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.dont_write_bytecode = True
@@ -52,76 +52,130 @@ class LanguageChecks(unittest.TestCase):
                 self.assertEqual(Language(path).code, 'tr')
 
 
-@unittest.skipUnless(os.environ.get('OZIX_TEST_DISPLAY'), 'Dedicated display required')
 class WindowChecks(unittest.TestCase):
-    def test_language_profiles_and_compact_layout(self):
-        import tkinter as tk
-        from Application import Application
+    @classmethod
+    def setUpClass(cls):
+        os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
+        from PySide6.QtWidgets import QApplication
+        cls.qt=QApplication.instance() or QApplication(['ozix-interface-test'])
+
+    def test_qt_interface_workflows(self):
+        from PySide6.QtCore import Qt, QPoint
+        from PySide6.QtTest import QTest
+        from PySide6.QtWidgets import QScrollArea
+        from QtApplication import Window
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / 'settings-v4.json'
-            document = {'schema': 4, 'current': UserEQ.defaults(), 'presets': {
-                'Flat': dict(UserEQ.defaults(), gains_db=[1.] * 10),
-                'Music': dict(UserEQ.defaults(), gains_db=[4,4,4,0,0,1,2,3,4,0])}}
-            UserEQ.save(path, document)
-            root = tk.Tk()
-            app = Application(root, path, preview=True)
+            path=Path(temp)/'settings-v4.json'
+            document={'schema':4,'current':UserEQ.defaults(),'presets':{
+                'Flat':dict(UserEQ.defaults(),gains_db=[1.]*10),
+                'Music':dict(UserEQ.defaults(),gains_db=[4,4,4,0,0,1,2,3,4,0])}}
+            UserEQ.save(path,document)
+            window=Window(path,preview=True)
+            window.show()
+            self.qt.processEvents()
             try:
-                root.update()
-                self.assertFalse(hasattr(app, 'measure_button'))
-                self.assertFalse(app.game_button.winfo_ismapped())
-                before = app.value()
-                app.language_selection.set('English')
-                app.change_language()
-                root.update()
-                self.assertEqual(app.value(), before)
-                self.assertEqual(UserEQ.load(path), document)
-                self.assertEqual(app.status.get(), 'Preview. Audio engine is off.')
-                self.assertEqual(app.start_button.caption.get(), 'Start')
-                if os.environ.get('OZIX_SCREENSHOTS'):
-                    import subprocess
-                    directory = Path(os.environ['OZIX_SCREENSHOTS'])
-                    directory.mkdir(parents=True, exist_ok=True)
-                    for choice, name in [('English','english.png'),('Türkçe','turkish.png')]:
-                        app.language_selection.set(choice)
-                        app.change_language()
-                        root.update()
-                        subprocess.run(['import','-display',os.environ['DISPLAY'],'-window',str(root.winfo_id()),str(directory/name)],check=True)
-                    app.language_selection.set('English')
-                    app.change_language()
-                # Localized built-in Flat and a saved preset named Flat remain distinct.
-                app.combo.current(app.profile_keys.index('Flat'))
-                app.load_preset()
-                self.assertEqual(app.value()['gains_db'], [1.] * 10)
-                app.combo.current(0)
-                app.load_preset()
-                self.assertEqual(app.value()['gains_db'], [0.] * 10)
-                app.toggle_advanced()
-                root.update()
-                self.assertTrue(app.game_button.winfo_ismapped())
-                app.toggle_advanced()
-                app.gains[0].set(2)
-                app.dirty()
-                changed = app.value()
-                app.language_selection.set('Türkçe')
-                app.change_language()
-                self.assertEqual(app.value(), changed)
-                self.assertEqual(app.start_button.caption.get(), 'Başlat')
-                self.assertEqual(app.document, document)
-                self.assertIsNone(app.child)
-                self.assertIsNone(app.measure_child)
-                for language in ['English', 'Türkçe']:
-                    app.language_selection.set(language)
-                    app.change_language()
-                    root.geometry('700x500')
-                    root.update()
-                    self.assertLess(app.combo.winfo_rootx() + app.combo.winfo_width(), root.winfo_rootx() + root.winfo_width())
-                app.preview = False
-                app.combo.current(app.profile_keys.index('Music'))
-                with patch.object(app, 'apply', wraps=app.apply) as apply:
-                    app.load_preset()
+                self.assertFalse(window.findChildren(QScrollArea))
+                self.assertFalse(hasattr(window,'measure_button'))
+                self.assertEqual(len(window.sliders),10)
+                self.assertFalse(window.power.isEnabled())
+                window.language_selection.set('English')
+                window.change_language()
+                self.qt.processEvents()
+                self.assertEqual(window.status.get(),'Preview. Audio engine is off.')
+                self.assertEqual(window.power.text(),'Start')
+                self.assertEqual(UserEQ.load(path),document)
+                window.combo.current(window.profile_keys.index('Flat'))
+                window.load_preset()
+                self.assertEqual(window.value()['gains_db'],[1.]*10)
+                window.combo.current(0)
+                window.load_preset()
+                self.assertEqual(window.value()['gains_db'],[0.]*10)
+                window.preview=False
+                with patch.object(window,'apply',wraps=window.apply) as apply:
+                    window.combo.current(window.profile_keys.index('Music'))
+                    window.load_preset()
                     apply.assert_called_once()
-                self.assertEqual(UserEQ.load(path)['current']['gains_db'], [4,4,4,0,0,1,2,3,4,0])
-                self.assertIsNone(app.child)
+                window.preview=True
+                self.assertEqual(UserEQ.load(path)['current']['gains_db'],[4,4,4,0,0,1,2,3,4,0])
+                slider=window.sliders[0]
+                slider.setFocus()
+                QTest.keyClick(slider,Qt.Key.Key_Up)
+                self.assertEqual(window.value()['gains_db'][0],4.5)
+                QTest.mouseClick(slider,Qt.MouseButton.LeftButton,pos=QPoint(slider.width()//2,slider.height()//2))
+                self.assertLessEqual(abs(window.value()['gains_db'][0]),.5)
+                before=window.value()
+                QTest.mouseClick(window.auto_switch,Qt.MouseButton.LeftButton)
+                self.assertNotEqual(window.value()['auto_headroom'],before['auto_headroom'])
+                changed=window.value()
+                window.language_selection.set('Türkçe')
+                window.change_language()
+                self.assertEqual(window.value(),changed)
+                self.assertEqual(window.power.text(),'Başlat')
+                for width,height in [(740,560),(800,600),(960,700)]:
+                    window.resize(width,height)
+                    self.qt.processEvents()
+                    for widget in [window.power,window.profile_widget,window.sliders[0],window.sliders[-1],window.output_text.widget,window.status.widget]:
+                        position=widget.mapTo(window,QPoint(0,0))
+                        self.assertGreaterEqual(position.x(),0)
+                        self.assertGreaterEqual(position.y(),0)
+                        self.assertLessEqual(position.x()+widget.width(),window.width())
+                        self.assertLessEqual(position.y()+widget.height(),window.height())
+                window.toggle_advanced()
+                self.assertTrue(window.advanced.isVisible())
+                window.advanced.hide()
+                QTest.qWait(650)
+                self.assertIsNone(window.child)
+                self.assertIsNone(window.measure_child)
+                # Render actual widgets without a sound server or display connection.
+                directory=os.environ.get('OZIX_SCREENSHOTS')
+                if directory:
+                    folder=Path(directory);folder.mkdir(parents=True,exist_ok=True)
+                    window.resize(800,600)
+                    window.fill(document['presets']['Music'])
+                    window.combo.current(window.profile_keys.index('Music'))
+                    for choice,name in [('English','english.png'),('Türkçe','turkish.png')]:
+                        window.language_selection.set(choice)
+                        window.change_language()
+                        window.combo.current(window.profile_keys.index('Music'))
+                        self.qt.processEvents()
+                        self.assertTrue(window.grab().save(str(folder/name)))
             finally:
-                app.cleanup()
-                root.destroy()
+                window.cleanup()
+                window.deleteLater()
+                self.qt.processEvents()
+
+    def test_controller_requests_and_tray_close(self):
+        from types import SimpleNamespace
+        from PySide6.QtGui import QCloseEvent
+        from QtApplication import Window
+        import Application
+        with tempfile.TemporaryDirectory() as temp:
+            folder=Path(temp)
+            window=Window(folder/'settings.json',preview=False)
+            process=SimpleNamespace(pid=424242,poll=Mock(return_value=None),wait=Mock(return_value=0))
+            try:
+                with patch.object(Application,'ROOT',folder),patch.object(Application.subprocess,'Popen',return_value=process) as launch:
+                    window.start()
+                    self.assertEqual(launch.call_count,1)
+                    self.assertTrue(str(launch.call_args.args[0][2]).endswith('Listen.py'))
+                    self.assertEqual(window.power.text(),'Durdur')
+                    window.gains[0].set(2)
+                    self.assertTrue(window.apply())
+                    request=json.loads((window.runtime_path/'request.json').read_text())
+                    self.assertEqual(request['settings']['gains_db'][0],2.)
+                    with patch.object(Application.os,'killpg') as kill:
+                        window.stop()
+                        kill.assert_called_once()
+                window.tray=SimpleNamespace(ready=True,failed=False,close=Mock())
+                event=QCloseEvent()
+                window.closeEvent(event)
+                self.assertFalse(event.isAccepted())
+                self.assertFalse(window.isVisible())
+                self.assertFalse(window.closing)
+                process.poll.return_value=0
+                window.refresh_power()
+                self.assertEqual(window.power.text(),'Başlat')
+            finally:
+                window.cleanup()
+                window.deleteLater()
+                self.qt.processEvents()

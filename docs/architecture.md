@@ -1,6 +1,6 @@
 # Audio architecture
 
-The engine runs a separate PipeWire filter-chain process. The Tk settings window sends validated parameter requests to the engine. A Qt helper owns the tray icon. File-based requests and process identity checks restrict parameter updates to the owned filter.
+The engine runs a separate PipeWire filter-chain process. The Qt settings window sends validated parameter requests to the engine. A Qt helper owns the tray icon. File-based requests and process identity checks restrict parameter updates to the owned filter.
 
 ```mermaid
 flowchart LR

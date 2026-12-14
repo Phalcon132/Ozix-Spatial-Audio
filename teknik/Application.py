@@ -1,4 +1,4 @@
-"""Native Tk control window. Owns one engine; no shell or system mixer writes."""
+"""Audio process controller shared with the Qt settings window."""
 from pathlib import Path
 import argparse,copy,json,os,signal,subprocess,sys,tempfile,time
 import UserEQ
@@ -6,35 +6,20 @@ from Locale import Language, LANGUAGES
 from LabAudio import ROOT,integrity
 
 class Application:
-    def __init__(self,root,settings_path,preview=False,start_hidden=False,instance=None):
-        import tkinter as tk
-        from tkinter import ttk,messagebox,simpledialog,font as tkfont
-        self.locale=Language(Path(settings_path).with_name("interface.json"))
-        self.tk=tk;self.ttk=ttk;self.messagebox=self.locale.dialogs(messagebox);self.simpledialog=self.locale.dialogs(simpledialog)
+    def initialize(self,root,settings_path,preview=False,start_hidden=False,instance=None):
+        self.locale=Language(Path(settings_path).with_name('interface.json'))
         self.root=root;self.path=Path(settings_path);self.preview=preview
         self.tray=None;self.start_hidden=start_hidden;self.instance=instance
         self.filling=False;self.pending=False
-        if start_hidden:root.withdraw()
         self.child=None;self.child_log=None;self.stop_deadline=None;self.closing=False
         self.measure_child=None;self.measure_log=None;self.measure_state={};self.measure_kind=None;self.moment_requested=False
         self.request_id=0;self.last_state={};self.runtime=tempfile.TemporaryDirectory(prefix='blackshark-spatial-')
         self.runtime_path=Path(self.runtime.name)
+        self.settings_error=None
         try:self.document=UserEQ.load(self.path)
         except (ValueError,OSError) as error:
             self.document={'schema':4,'current':UserEQ.defaults(),'presets':{}}
-            self.messagebox.showwarning('Ayar okunamadı','Düz ayarla açılıyor. Kaydetmeden önce okunamayan mevcut dosyanın yedeği alınır.\n'+str(error),parent=root)
-        root.title('Ozix Spatial Audio')
-        self.window_icons=[tk.PhotoImage(file=str(ROOT/'icons'/name)) for name in ('16.png','32.png','48.png','128.png')]
-        root.iconphoto(True,*self.window_icons)
-        from Interface import build
-        build(self,root,tk,ttk,tkfont)
-        self.refresh_profiles();self.fill(self.document['current'])
-        self.start_button.configure(state='disabled' if preview else 'normal')
-        root.protocol('WM_DELETE_WINDOW',self.close);root.after(300,self.poll)
-        root.bind('<Unmap>',self.window_unmapped)
-    def window_unmapped(self,event):
-        if event.widget is self.root and self.root.state()=='iconic' and self.tray and self.tray.ready:
-            self.root.after_idle(self.root.withdraw)
+            self.settings_error=str(error)
     def show(self):
         self.root.deiconify();self.root.lift()
         self.start_hidden=False
@@ -85,10 +70,6 @@ class Application:
         except (OSError,ValueError) as error:
             self.language_selection.set(next(k for k,v in LANGUAGES.items() if v==self.locale.code))
             self.messagebox.showerror('Ayar kaydedilemedi',str(error),parent=self.root)
-    def toggle_advanced(self):
-        self.advanced_visible=not self.advanced_visible
-        if self.advanced_visible:self.advanced.pack(fill='x')
-        else:self.advanced.pack_forget()
     def refresh_profiles(self):
         self.profile_keys=[None]+sorted(self.document['presets'])
         self.combo['values']=[self.locale.t('Düz')]+self.profile_keys[1:]
@@ -266,37 +247,7 @@ class Application:
         self.runtime.cleanup()
 
 def main(argv=None):
-    parser=argparse.ArgumentParser(description='Ozix Spatial Audio kullanıcı EQ penceresi')
-    parser.add_argument('--check-files',action='store_true');parser.add_argument('--preview',action='store_true')
-    parser.add_argument('--tray',action='store_true',help='Sistem tepsisinde aç')
-    parser.add_argument('--start',action='store_true',help='Ses motorunu açılışta başlat')
-    parser.add_argument('--settings',type=Path,default=None);args=parser.parse_args(argv)
-    app=None;instance=None;handlers={}
-    try:
-        integrity()
-        if args.check_files:print('Paket dosyaları doğrulandı; ses açılmadı.');return 0
-        if not args.preview:
-            from Instance import Instance
-            instance=Instance()
-            if not instance.owner:
-                if not args.tray:instance.show_existing()
-                return 0
-        def interrupted(_signum,_frame):raise KeyboardInterrupt
-        for name in ['SIGINT','SIGTERM','SIGHUP']:
-            if hasattr(signal,name):
-                signum=getattr(signal,name);handlers[signum]=signal.signal(signum,interrupted)
-        import tkinter as tk
-        root=tk.Tk(className='OzixSpatialAudio');app=Application(root,args.settings or UserEQ.config_path(),args.preview,start_hidden=args.tray and not args.preview,instance=instance)
-        if not args.preview:app.attach_tray()
-        if args.start and not args.preview:root.after(400,app.start)
-        root.mainloop();return 0
-    except ImportError as error:
-        print('EQ penceresi için Python Tk gerekli. Debian: sudo apt install python3-tk\nFedora: sudo dnf install python3-tkinter\n'+str(error),file=sys.stderr);return 1
-    except KeyboardInterrupt:return 0
-    except Exception as error:print(str(error),file=sys.stderr);return 1
-    finally:
-        if app:
-            try:app.cleanup()
-            finally:app.root.destroy()
-        if instance:instance.close()
-        for signum,handler in handlers.items():signal.signal(signum,handler)
+    from QtApplication import main as launch
+    return launch(argv)
+
+if __name__=='__main__':raise SystemExit(main())

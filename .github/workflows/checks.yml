@@ -11,12 +11,10 @@ jobs:
         with:
           python-version: '3.11'
       - run: python3 -B build.py
-      - name: Install virtual display
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y xvfb imagemagick
+      - name: Install interface dependencies
+        run: python3 -m pip install PySide6
       - name: Test runtime and interface
-        run: xvfb-run -a env OZIX_TEST_DISPLAY=1 OZIX_SCREENSHOTS=/tmp/ozix-screenshots python3 -B -m unittest discover -s tests -v
+        run: env QT_QPA_PLATFORM=offscreen OZIX_SCREENSHOTS=/tmp/ozix-screenshots python3 -B -m unittest discover -s tests -v
       - name: Interface previews
         if: always()
         uses: actions/upload-artifact@v4

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Replaced the Tk frontend with a Qt window, custom half-dB sliders and pill switches.
+- Consolidated engine controls and moved presets into the EQ card.
+- Removed the main scrollbar while retaining the existing audio process controller.
+
 - Added a compact dark settings layout with grouped EQ, levels, and profiles.
 - Added persistent Turkish and English interface languages with live tray translation.
 - Removed music measurement from the interface and moved game diagnostics under Advanced.

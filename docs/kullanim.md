@@ -4,7 +4,7 @@ Ozix, PipeWire üzerinde sanal bir 7.1 çıkışı oluşturur ve kulaklığa ste
 
 ## Başlangıç
 
-Python 3.11 veya üzeri, Tkinter, PySide6, bir C derleyicisi ve README’de listelenen PipeWire araçları gerekir.
+Python 3.11 veya üzeri, PySide6, bir C derleyicisi ve README’de listelenen PipeWire araçları gerekir.
 
 ```sh
 python3 -B build.py
@@ -14,6 +14,8 @@ python3 -B run.py
 **Başlat** düğmesine basıp masaüstü ses çıkışında **Ozix Spatial Audio** seçilir. Ses ayarlarından uygulamalar ayrı ayrı da yönlendirilebilir. İlk kullanımda rahat bir dinleme seviyesi seçilmelidir.
 
 ## Dil ve görünüm
+
+Ana pencere Qt ile çizilir. Sürgüler, anahtarlar, profil seçimi ve ses düzeyleri kaydırma gerektirmeyen tek bir görünümde yer alır. Başlat ve Durdur aynı düğmeyi paylaşır.
 
 Sağ üstteki Türkçe / English seçimi pencereyi ve tepsi menüsünü anında değiştirir. Tercih, EQ profillerinden ayrı olarak `interface.json` dosyasına kaydedilir. Dil değiştirmek ses motorunu yeniden başlatmaz. Müzik ölçüm düğmesi kaldırılmıştır. Oyun tanılaması **Gelişmiş** altında açılır.
 
