@@ -12,7 +12,10 @@ jobs:
           python-version: '3.11'
       - run: python3 -B build.py
       - name: Install interface dependencies
-        run: python3 -m pip install PySide6
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libegl1 libopengl0
+          python3 -m pip install PySide6-Essentials
       - name: Test runtime and interface
         run: env QT_QPA_PLATFORM=offscreen OZIX_SCREENSHOTS=/tmp/ozix-screenshots python3 -B -m unittest discover -s tests -v
       - name: Interface previews
