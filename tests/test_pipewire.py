@@ -13,12 +13,13 @@ from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'teknik'))
 import EQControl
 import Graph
+import MusicEQ
 import UserEQ
 
 
 @unittest.skipUnless(os.environ.get('OZIX_TEST_PIPEWIRE')=='1','Isolated PipeWire integration is opt-in')
 class PipeWireChecks(unittest.TestCase):
-    def test_graph_loading_and_parameter_readback(self):
+    def test_graph_loading_and_initial_parameter_readback(self):
         self.assertTrue(shutil.which('pipewire'))
         with tempfile.TemporaryDirectory() as temp:
             runtime=Path(temp)
@@ -37,7 +38,8 @@ class PipeWireChecks(unittest.TestCase):
                             # No session manager, hardware monitor, player or capture runs.
                             # The output remains disconnected inside this private core.
                             path=runtime/(mode+'.conf')
-                            path.write_text(Graph.config('ozix.test.disconnected',UserEQ.defaults(),mode))
+                            setting=dict(UserEQ.defaults(),gains_db=[4,4,4,0,0,1,2,3,4,0])
+                            path.write_text(Graph.config('ozix.test.disconnected',setting,mode))
                             with (runtime/(mode+'.log')).open('wb') as log:
                                 engine=subprocess.Popen(['pipewire','-c',str(path)],env=environment,stdout=log,stderr=log)
                                 try:
@@ -47,8 +49,12 @@ class PipeWireChecks(unittest.TestCase):
                                         self.assertIsNone(engine.poll(),(runtime/(mode+'.log')).read_text(errors='replace'))
                                         try:
                                             with patch.dict(os.environ,environment):
-                                                result=EQControl.apply(Graph.SINK,engine.pid,dict(UserEQ.defaults(),gains_db=[4,4,4,0,0,1,2,3,4,0]),mode)
-                                            self.assertTrue(result['verified'])
+                                                node=EQControl.owned_node(EQControl.snapshot(),Graph.SINK,engine.pid)
+                                            wanted=(MusicEQ.controls if mode=='music' else UserEQ.controls)(setting)
+                                            # A disconnected graph has no running realtime cycle.
+                                            # Verify the loaded initial controls, not live changes.
+                                            if not EQControl.matches(node,wanted):
+                                                raise RuntimeError('Initial controls do not match: '+str(EQControl.parameters(node)))
                                             break
                                         except RuntimeError as e:
                                             error=e
